@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+/*
+ * Design tokens. Pages use these through Tailwind utilities (`bg-paper`, `text-ink-muted`,
+ * `border-line`) so dark mode is a variable swap, never a second set of classes.
+ */
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Surfaces & text */
+    --color-paper: #faf9f7;
+    --color-surface: #ffffff;
+    --color-sunken: #f2f0ec;
+    --color-line: #e9e6e1;
+    --color-ink: #1d1c1a;
+    --color-ink-muted: #6d6a64;
+    --color-ink-faint: #a8a49d;
+
+    /* Feedback */
+    --color-focus: #3b6cf6;
+    --color-danger: #d4433b;
+
+    /* Calendar sources: one per account, chosen on the Accounts page */
+    --color-source-sky: #3b9fe0;
+    --color-source-violet: #8a6cf0;
+    --color-source-emerald: #1fa97a;
+    --color-source-amber: #e3a008;
+    --color-source-rose: #e5506e;
+    --color-source-slate: #7a8494;
+
+    /* Trackers */
+    --color-linear: #5e6ad2;
+    --color-jira: #2a7cf6;
+
+    --radius-card: 0.875rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-paper: #141413;
+        --color-surface: #1c1c1a;
+        --color-sunken: #232321;
+        --color-line: #2e2d2a;
+        --color-ink: #ecebe8;
+        --color-ink-muted: #a09d97;
+        --color-ink-faint: #6b6863;
+        --color-focus: #7a9cff;
+        --color-danger: #f0736b;
+    }
+}
+
+@layer base {
+    :root {
+        color-scheme: light dark;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+    }
+
+    input::placeholder {
+        color: var(--color-ink-faint);
+    }
+}
