@@ -11,7 +11,7 @@ fn schedule(schedule: &mut Schedule) {
 }
 
 pub async fn sync_calendars() -> laravel::Result<()> {
-    let accounts = Account::query().filter(Account::feed_url.is_not_null()).get().await?;
+    let accounts = Account::connected().await?;
 
     for account in accounts {
         SyncCalendar { account }.dispatch().await?;

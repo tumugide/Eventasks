@@ -1,3 +1,5 @@
+use laravel::auth::social::Token;
+use laravel::config::social::Social;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -5,7 +7,7 @@ use laravel::validation::Sometimes;
 use serde_json::{Value, json};
 
 use crate::jobs::SyncCalendar;
-use crate::models::{Account, AccountColor};
+use crate::models::{Account, AccountColor, CalendarProvider};
 
 #[laravel::input(fills = Account)]
 #[validate(anyone)]
@@ -44,7 +46,14 @@ pub async fn index() -> laravel::Result<Page> {
         .map(summary)
         .collect();
 
-    Ok(inertia::render("Accounts", props! { accounts }))
+    let config = laravel::config();
+    let social = config.section::<Social>();
+    let providers = json!({
+        "google": social.client("google").is_some(),
+        "microsoft": social.client("microsoft").is_some(),
+    });
+
+    Ok(inertia::render("Accounts", props! { accounts, providers }))
 }
 
 pub async fn store(Valid(input): Valid<NewAccount>) -> laravel::Result<Redirect> {
@@ -66,6 +75,8 @@ pub async fn update(mut account: Account, Valid(input): Valid<EditAccount>) -> l
     if let Some(feed_url) = &input.feed_url {
         update!(account {
             feed_url,
+            provider: CalendarProvider::Ics,
+            oauth_token: None::<Token>,
             sync_error: None::<String>
         })
         .await?;
@@ -87,7 +98,9 @@ pub fn summary(account: &Account) -> Value {
         "name": account.name,
         "email": account.email,
         "color": account.color,
+        "provider": account.provider,
         "connected": account.is_connected(),
+        "writable": account.is_writable(),
         "synced_at": account.synced_at,
         "sync_error": account.sync_error,
     })

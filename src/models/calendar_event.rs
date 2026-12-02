@@ -10,6 +10,8 @@ pub struct CalendarEvent {
     pub uid: String,
     pub title: String,
     pub location: Option<String>,
+    pub description: Option<String>,
+    pub url: Option<String>,
     pub starts_at: Timestamp,
     pub ends_at: Timestamp,
     #[default]

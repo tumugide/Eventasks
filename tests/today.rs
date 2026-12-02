@@ -73,6 +73,9 @@ async fn today_merges_events_from_every_account(app: Application) -> laravel::Re
                 .equals("title", "Standup")
                 .equals("account_id", work.id)
                 .equals("time", "9:00 – 10:00 AM")
+                .equals("date", "2027-01-15")
+                .equals("starts", "09:00")
+                .equals("ends", "10:00")
                 .etc()
         });
 

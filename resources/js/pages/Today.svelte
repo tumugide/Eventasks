@@ -4,8 +4,11 @@
     import AgendaItem from '@/components/AgendaItem.svelte';
     import Button from '@/components/Button.svelte';
     import Empty from '@/components/Empty.svelte';
+    import EventDetails from '@/components/EventDetails.svelte';
+    import EventForm from '@/components/EventForm.svelte';
     import Icon from '@/components/Icon.svelte';
     import IssuePanel from '@/components/IssuePanel.svelte';
+    import Modal from '@/components/Modal.svelte';
     import Section from '@/components/Section.svelte';
     import TaskComposer from '@/components/TaskComposer.svelte';
     import TaskItem from '@/components/TaskItem.svelte';
@@ -26,6 +29,7 @@
     let { date, today, tasks, events, accounts, issues }: Props = $props();
 
     let syncing = $state(false);
+    let dialog = $state<{ mode: 'view' | 'edit'; event: AgendaEvent } | { mode: 'create' } | null>(null);
 
     const parsed = $derived(parseDate(date));
     const eyebrow = $derived(
@@ -40,6 +44,8 @@
     const accountsById = $derived(new Map(accounts.map((account) => [account.id, account])));
     const openTasks = $derived(tasks.filter((task) => task.completed_at === null).length);
     const hasCalendars = $derived(accounts.some((account) => account.connected));
+    const writableAccounts = $derived(accounts.filter((account) => account.writable));
+    const closeDialog = () => (dialog = null);
 
     function sync() {
         router.post(
@@ -93,10 +99,20 @@
 
     <div class="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-12">
         <Section title="Schedule" count={events.length}>
+            {#snippet action()}
+                {#if writableAccounts.length}
+                    <Button onclick={() => (dialog = { mode: 'create' })}>+ New event</Button>
+                {/if}
+            {/snippet}
+
             {#if events.length}
                 <ol class="flex flex-col">
                     {#each events as event (event.id)}
-                        <AgendaItem {event} account={accountsById.get(event.account_id)} />
+                        <AgendaItem
+                            {event}
+                            account={accountsById.get(event.account_id)}
+                            onselect={() => (dialog = { mode: 'view', event })}
+                        />
                     {/each}
                 </ol>
             {:else if hasCalendars}
@@ -138,4 +154,22 @@
             </Section>
         </div>
     </div>
+
+    <Modal open={dialog !== null} label="Event" onclose={closeDialog}>
+        {#if dialog?.mode === 'create'}
+            <h2 class="text-lg font-semibold tracking-tight">New event</h2>
+            <EventForm accounts={writableAccounts} {date} {today} onDone={closeDialog} />
+        {:else if dialog?.mode === 'edit'}
+            <h2 class="text-lg font-semibold tracking-tight">Edit event</h2>
+            <EventForm event={dialog.event} accounts={writableAccounts} {date} {today} onDone={closeDialog} />
+        {:else if dialog?.mode === 'view'}
+            {@const event = dialog.event}
+            <EventDetails
+                {event}
+                account={accountsById.get(event.account_id)}
+                onEdit={() => (dialog = { mode: 'edit', event })}
+                onDone={closeDialog}
+            />
+        {/if}
+    </Modal>
 </AppLayout>

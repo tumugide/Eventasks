@@ -39,9 +39,11 @@
             <input
                 name="feed_url"
                 autocomplete="off"
-                placeholder={account?.connected
-                    ? 'Connected. Paste a new address to replace it.'
-                    : 'https://calendar.google.com/calendar/ical/…/basic.ics'}
+                placeholder={account?.writable
+                    ? 'Signed in. Paste an iCal address to switch to read-only.'
+                    : account?.connected
+                      ? 'Connected. Paste a new address to replace it.'
+                      : 'https://calendar.google.com/calendar/ical/…/basic.ics'}
                 class={field}
             />
             {#if errors.feed_url}<span class="text-xs text-danger">{errors.feed_url}</span>{/if}

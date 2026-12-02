@@ -1,6 +1,9 @@
+pub mod calendars;
+pub mod google_calendar;
 pub mod ics;
 pub mod jira;
 pub mod linear;
+pub mod outlook_calendar;
 
 use serde::Serialize;
 

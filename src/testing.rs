@@ -24,6 +24,18 @@ pub fn configure() -> ApplicationBuilder {
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
+            // Keep real integration credentials from `.env` out of tests...
+            ("CALENDAR_TIMEZONE", "UTC"),
+            ("LINEAR_API_KEY", ""),
+            ("LINEAR_TEAM_ID", ""),
+            ("JIRA_BASE_URL", ""),
+            ("JIRA_EMAIL", ""),
+            ("JIRA_API_TOKEN", ""),
+            ("JIRA_PROJECT_KEY", ""),
+            ("GOOGLE_CLIENT_ID", ""),
+            ("GOOGLE_CLIENT_SECRET", ""),
+            ("MICROSOFT_CLIENT_ID", ""),
+            ("MICROSOFT_CLIENT_SECRET", ""),
         ])
         .refresh_database()
 }

@@ -7,7 +7,8 @@ use laravel::queue::{Queueable, job};
 use laravel::time::{Timestamp, tz::TimeZone};
 
 use crate::config::services::Calendar;
-use crate::models::{Account, CalendarEvent};
+use crate::models::{Account, CalendarEvent, CalendarProvider};
+use crate::services::calendars;
 use crate::services::ics::{self, Occurrence};
 
 #[derive(Queueable)]
@@ -20,15 +21,25 @@ impl SyncCalendar {
     async fn handle(self, calendar: Section<Calendar>) -> laravel::Result<()> {
         let mut account = self.account;
 
-        let Some(feed_url) = account.feed_url.as_ref().map(|url| url.to_string()) else {
+        if !account.is_connected() {
             return Ok(());
-        };
+        }
 
         let tz = calendar.tz();
         let today = laravel::now().with_time_zone(tz.clone()).start_of_day()?;
         let (from, until) = (today.minus(7.days()).timestamp(), today.plus(60.days()).timestamp());
 
-        match download(&feed_url, from, until, &tz).await {
+        let occurrences = match account.provider {
+            CalendarProvider::Ics => match account.feed_url.as_ref().map(|url| url.to_string()) {
+                Some(feed_url) => download(&feed_url, from, until, &tz).await,
+                None => return Ok(()),
+            },
+            _ => calendars::events(&mut account, from, until, &tz)
+                .await
+                .map_err(|error| error.to_string()),
+        };
+
+        match occurrences {
             Ok(occurrences) => {
                 replace_events(&account, &occurrences).await?;
                 update!(account {
@@ -71,6 +82,8 @@ async fn replace_events(account: &Account, occurrences: &[Occurrence]) -> larave
                     uid: &occurrence.uid,
                     title: &occurrence.title,
                     location: occurrence.location.clone(),
+                    description: occurrence.description.clone(),
+                    url: occurrence.url.clone(),
                     starts_at: occurrence.starts_at,
                     ends_at: occurrence.ends_at,
                     all_day: occurrence.all_day,

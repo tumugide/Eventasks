@@ -22,10 +22,16 @@ struct AgendaItem {
     account_id: i64,
     title: String,
     location: Option<String>,
+    description: Option<String>,
+    url: Option<String>,
     all_day: bool,
     starts_at: Timestamp,
     ends_at: Timestamp,
     time: String,
+    /// The start date and clock times in the calendar's timezone, for prefilling the edit form.
+    date: Date,
+    starts: String,
+    ends: String,
 }
 
 pub async fn show(
@@ -95,15 +101,25 @@ async fn agenda(date: Date, tz: &TimeZone) -> laravel::Result<Vec<AgendaItem>> {
 
     Ok(events
         .into_iter()
-        .map(|event| AgendaItem {
-            time: time_label(&event, tz),
-            id: event.id,
-            account_id: event.account_id,
-            title: event.title,
-            location: event.location,
-            all_day: event.all_day,
-            starts_at: event.starts_at,
-            ends_at: event.ends_at,
+        .map(|event| {
+            let starts = event.starts_at.to_zoned_datetime(tz.clone());
+            let ends = event.ends_at.to_zoned_datetime(tz.clone());
+
+            AgendaItem {
+                time: time_label(&event, tz),
+                date: starts.date(),
+                starts: starts.strftime("%H:%M").to_string(),
+                ends: ends.strftime("%H:%M").to_string(),
+                id: event.id,
+                account_id: event.account_id,
+                title: event.title,
+                location: event.location,
+                description: event.description,
+                url: event.url,
+                all_day: event.all_day,
+                starts_at: event.starts_at,
+                ends_at: event.ends_at,
+            }
         })
         .collect())
 }

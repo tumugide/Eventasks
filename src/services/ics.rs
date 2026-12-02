@@ -14,6 +14,8 @@ pub struct Occurrence {
     pub uid: String,
     pub title: String,
     pub location: Option<String>,
+    pub description: Option<String>,
+    pub url: Option<String>,
     pub starts_at: Timestamp,
     pub ends_at: Timestamp,
     pub all_day: bool,
@@ -90,6 +92,8 @@ fn expand(
 
     let title = text(event, "SUMMARY").unwrap_or_else(|| "(No title)".to_owned());
     let location = text(event, "LOCATION").filter(|location| !location.is_empty());
+    let description = text(event, "DESCRIPTION").filter(|description| !description.is_empty());
+    let url = text(event, "URL");
 
     starts
         .into_iter()
@@ -104,6 +108,8 @@ fn expand(
                 uid: uid.clone(),
                 title: title.clone(),
                 location: location.clone(),
+                description: description.clone(),
+                url: url.clone(),
                 starts_at,
                 ends_at,
                 all_day: start.all_day,
@@ -289,7 +295,7 @@ fn unescape(value: &str) -> String {
         }
 
         match chars.next() {
-            Some('n' | 'N') => text.push(' '),
+            Some('n' | 'N') => text.push('\n'),
             Some(escaped) => text.push(escaped),
             None => {}
         }
